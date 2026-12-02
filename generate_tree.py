@@ -14,18 +14,21 @@ YEARS = ["2023", "2024"]
 # If it uses one default (like NetCDF), you could do: ["netcdf"]
 L1B_MEASUREMENTS = {
     "Broadband": ["netcdf", "bsrn", "surfrad"],
-    "Spectral": [],      # No format subdirectories, goes straight to Year
-    "Ceilometer": []     # No format subdirectories, goes straight to Year
+    "Spectral": ["format1","format2"],      # No format subdirectories, goes straight to Year
+    "Ceilometer": ["format1", "format2"]     # No format subdirectories, goes straight to Year
 }
 
 # Define the products for L2
 L2_PRODUCTS = ["AOD", "RadFlux", "QC_Rad"]
+L2_Formats = ["netcdf", "csv", "json"]
 
 # Define the output products for L3
 L3_PRODUCTS = ["Monthly_Climatology", "Yearly_Climatology"]
+L3_FORMATS = ["netcdf", "csv", "json"]
 
 # Define categories for L4
 L4_CATEGORIES = ["internal", "external"]
+L4_Formats = ["netcdf", "csv", "json"]
 
 # ==========================================
 # README DEFINITIONS
@@ -49,9 +52,9 @@ LEVEL_READMES = {
 - For Others: `L1b_qced / [Station] / [Measurement] / [Year]`
 """,
 
-    "L2_post_qc": """# Level 2: Post-Processing & Value-Added Products
+    "L2_derived": """# Level 2: Post-Processing & Value-Added Products
 **Definition:** Derived physical products calculated from the QCed Level 1b datastreams. This includes specialized post-processing algorithms like Aerosol Optical Depth (AOD) and advanced Radiative Flux (RadFlux) modeling.
-**Hierarchy:** `L2_post_qc / [Station] / [Product] / [Year]`
+**Hierarchy:** `L2_derived / [Station] / [Product] / [Year]`
 """,
 
     "L3_products": """# Level 3: Finalized Data Products
@@ -76,7 +79,8 @@ def build_skeleton():
     for station in STATIONS:
         # L3 Products 
         for product in L3_PRODUCTS:
-            paths_to_create.append(f"L3_products/{product}/{station}/.archive")
+            for format in L3_FORMATS:
+                paths_to_create.append(f"L3_products/{station}/{product}/{format}/2026/.archive")
 
         for year in YEARS:
             # L0 Raw 
@@ -95,13 +99,15 @@ def build_skeleton():
                     # If the list is empty (e.g., Spectral), skip the format tier entirely
                     paths_to_create.append(f"L1b_qced/{station}/{meas}/{year}/.archive")
                 
-            # L2 Post-QC
+            # L2 Derived
             for l2_prod in L2_PRODUCTS:
-                paths_to_create.append(f"L2_post_qc/{station}/{l2_prod}/{year}/.archive")
-                
+                for format in L2_Formats:
+                    paths_to_create.append(f"L2_derived/{station}/{l2_prod}/{format}/{year}/.archive")
+
             # L4 Models
             for l4_cat in L4_CATEGORIES:
-                paths_to_create.append(f"L4_models/{l4_cat}/{station}/{year}/.archive")
+                for format in L4_Formats:
+                    paths_to_create.append(f"L4_models/{l4_cat}/{station}/{format}/{year}/.archive")
 
     # Execute directory creation
     for relative_path in paths_to_create:
